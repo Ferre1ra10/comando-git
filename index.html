@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulário</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:#f4f7fb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:35px;
+    width:380px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#222;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    outline:none;
+    transition:0.3s;
+    font-size:15px;
+}
+
+input:focus{
+    border-color:#4a90e2;
+    box-shadow:0 0 10px rgba(74,144,226,0.2);
+}
+
+input.valido{
+    border-color:#2ecc71;
+    background:#f0fff5;
+}
+
+input.invalido{
+    border-color:#e74c3c;
+    background:#fff5f5;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#4a90e2;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#357bd8;
+}
+
+small{
+    color:#777;
+    display:block;
+    margin-top:5px;
+    font-size:12px;
+}
+
+.popup{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:0.3s;
+}
+
+.popup.active{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.popup-box{
+    background:white;
+    width:320px;
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    transform:scale(0.7);
+    transition:0.3s;
+}
+
+.popup.active .popup-box{
+    transform:scale(1);
+}
+
+.check{
+    width:110px;
+    height:110px;
+    background:#2ecc71;
+    border-radius:50%;
+    margin:0 auto 20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    animation:pop 0.5s ease;
+}
+
+.check::after{
+    content:"✔";
+    color:white;
+    font-size:60px;
+}
+
+.popup h3{
+    color:#222;
+    margin-bottom:10px;
+    font-size:24px;
+}
+
+.popup p{
+    color:#666;
+    font-size:15px;
+}
+
+@keyframes pop{
+
+    0%{
+        transform:scale(0);
+    }
+
+    70%{
+        transform:scale(1.1);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Formulário</h2>
+
+    <form id="formulario">
+
+        <div class="input-group">
+            <input type="text" id="nome" placeholder="Nome Completo">
+            <small>Mínimo 3 letras</small>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="cpf" placeholder="CPF">
+            <small>000.000.000-00</small>
+        </div>
+
+        <div class="input-group">
+            <input type="tel" id="telefone" placeholder="Telefone">
+            <small>(99) 99999-9999</small>
+        </div>
+
+        <div class="input-group">
+            <input type="email" id="email" placeholder="Email">
+            <small>Digite um email válido</small>
+        </div>
+
+        <div class="input-group">
+            <input type="date" id="data">
+        </div>
+
+        <button type="submit">Enviar</button>
+
+    </form>
+
+</div>
+
+<div class="popup" id="popup">
+
+    <div class="popup-box">
+
+        <div class="check"></div>
+
+        <h3>Sucesso!</h3>
+
+        <p>Formulário enviado com sucesso.</p>
+
+    </div>
+
+</div>
+
+<script>
+
+const formulario = document.getElementById("formulario");
+
+const nome = document.getElementById("nome");
+const cpf = document.getElementById("cpf");
+const telefone = document.getElementById("telefone");
+const email = document.getElementById("email");
+const data = document.getElementById("data");
+
+const popup = document.getElementById("popup");
+
+function validar(input, condicao){
+
+    if(condicao){
+        input.classList.add("valido");
+        input.classList.remove("invalido");
+    }else{
+        input.classList.add("invalido");
+        input.classList.remove("valido");
+    }
+
+}
+
+nome.addEventListener("input", () => {
+
+    validar(nome, nome.value.trim().length >= 3);
+
+});
+
+cpf.addEventListener("input", () => {
+
+    let valor = cpf.value.replace(/\D/g, "");
+
+    valor = valor.slice(0, 11);
+
+    valor = valor.replace(/^(\d{3})(\d)/, "$1.$2");
+    valor = valor.replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3");
+    valor = valor.replace(/\.(\d{3})(\d)/, ".$1-$2");
+
+    cpf.value = valor;
+
+    validar(cpf, /^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(valor));
+
+});
+
+telefone.addEventListener("input", () => {
+
+    let valor = telefone.value.replace(/\D/g, "");
+
+    valor = valor.slice(0, 11);
+
+    valor = valor.replace(/^(\d{2})(\d)/g, "($1) $2");
+    valor = valor.replace(/(\d{5})(\d)/, "$1-$2");
+
+    telefone.value = valor;
+
+    validar(telefone, /^\(\d{2}\)\s\d{5}-\d{4}$/.test(valor));
+
+});
+
+email.addEventListener("input", () => {
+
+    validar(email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value));
+
+});
+
+data.addEventListener("input", () => {
+
+    validar(data, data.value !== "");
+
+});
+
+formulario.addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    const nomeValido = nome.value.trim().length >= 3;
+    const cpfValido = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(cpf.value);
+    const telefoneValido = /^\(\d{2}\)\s\d{5}-\d{4}$/.test(telefone.value);
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value);
+    const dataValida = data.value !== "";
+
+    if(
+        nomeValido &&
+        cpfValido &&
+        telefoneValido &&
+        emailValido &&
+        dataValida
+    ){
+
+        popup.classList.add("active");
+
+        formulario.reset();
+
+        nome.classList.remove("valido");
+        cpf.classList.remove("valido");
+        telefone.classList.remove("valido");
+        email.classList.remove("valido");
+        data.classList.remove("valido");
+
+        setTimeout(() => {
+            popup.classList.remove("active");
+        }, 3000);
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
